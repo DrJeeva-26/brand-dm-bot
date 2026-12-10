@@ -11,14 +11,15 @@ concurrency:
 jobs:
   dms:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - run: python dm_bot.py --selftest && python dm_bot.py --go
+      # Two checks per run, ~2.5 min apart: with the 5-min timer that's a check about every 2.5 min (public repo: minutes are free).
+      - run: python dm_bot.py --selftest && python dm_bot.py --go && sleep 140 && python dm_bot.py --go
         env:
           TOKEN_NUTRITION: ${{ secrets.TOKEN_NUTRITION }}
           TOKEN_PHARMA_AI: ${{ secrets.TOKEN_PHARMA_AI }}
