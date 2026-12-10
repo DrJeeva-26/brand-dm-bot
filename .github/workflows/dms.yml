@@ -1,0 +1,30 @@
+name: comment-dms
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: comment-dms
+  cancel-in-progress: false
+jobs:
+  dms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python dm_bot.py --selftest && python dm_bot.py --go
+        env:
+          TOKEN_NUTRITION: ${{ secrets.TOKEN_NUTRITION }}
+          TOKEN_PHARMA_AI: ${{ secrets.TOKEN_PHARMA_AI }}
+      - name: save who was answered
+        run: |
+          git config user.name "dm-bot"
+          git config user.email "dm-bot@users.noreply.github.com"
+          git add replied.json
+          git diff --cached --quiet || (git commit -q -m "answered comments" && git pull -q --rebase && git push -q)

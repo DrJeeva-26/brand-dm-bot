@@ -1,0 +1,23 @@
+{
+ "accounts": {
+  "nutrition": {
+   "ig_id": "17841458862174318",
+   "ig_user": "foodmeetsmeds"
+  },
+  "pharma-ai": {
+   "ig_id": "17841475345095341",
+   "ig_user": "jeevas.insights"
+  }
+ },
+ "reels": [
+  {
+   "brand": "nutrition",
+   "name": "nut-01-thyroid-breakfast",
+   "ig_media": "18124081454068805",
+   "slot": "2026-12-10T19:00:00+05:30",
+   "keyword": "THYROID",
+   "guide_link": "https://drive.google.com/file/d/1RSwk0uHNWn_VROT7wPsy4zX4XPIo7k2C/view?usp=sharing",
+   "guide_name": "thyroid morning routine card"
+  }
+ ]
+}
