@@ -1,5 +1,7 @@
-"""Cloud comment-to-DM bot (GitHub Actions, every 5 min). The Mac (system/dm_cloud.py sync) keeps reels.json current;
-this answers keyword comments on those Reels from the last 7 days with one private DM (the guide link) and a short
+"""Cloud comment-to-DM bot (GitHub Actions, every 5 min). The Mac (system/dm_cloud.py sync) keeps reels.json current
+with every scheduled Reel that has a keyword, as soon as it's scheduled. A Reel with no Instagram id yet (posted by the
+cloud poster while the Mac was off) is found here: the account's own Reel posted from 15 min before its slot to 24 h
+after, whose caption has the keyword. So DMs work with the Mac off. This answers keyword comments on those Reels from the last 7 days with one private DM (the guide link) and a short
 public reply, then records the comment in replied.json so it's never answered twice. Same rules as system/meta.py replies.
 
 Secrets (GitHub Actions): TOKEN_NUTRITION, TOKEN_PHARMA_AI (Facebook Page tokens; the Page's linked Instagram account).
@@ -56,6 +58,15 @@ def dm_text(r):
                                 "It's general information, not medical advice. Please talk to your doctor before changing any medicine.")
 
 
+def find_media(r, media):
+    """The Instagram post for a Reel without an id: posted near its slot, caption has the keyword."""
+    slot = dt.datetime.fromisoformat(r["slot"])
+    for m in media:
+        t = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        if slot - dt.timedelta(minutes=15) <= t <= slot + dt.timedelta(hours=24) and r["keyword"].upper() in (m.get("caption") or "").upper():
+            return m["id"]
+
+
 def run(go):
     data = json.loads(REELS.read_text()); done = set(json.loads(REPLIED.read_text())) if REPLIED.exists() else set()
     t0 = dt.datetime.now(IST); sent = 0
@@ -65,8 +76,16 @@ def run(go):
         me = call("GET", f"{G}/me", params={"fields": "id,instagram_business_account{id,username}", "access_token": tok})
         ig = (me.get("instagram_business_account") or {})
         if ig.get("id") != acct["ig_id"]: print(f"{brand}: token is for a different account, skipped"); continue
+        media = None
         for r in data["reels"]:
-            if r["brand"] != brand or t0 - dt.datetime.fromisoformat(r["slot"]) > dt.timedelta(days=7): continue
+            slot = dt.datetime.fromisoformat(r["slot"])
+            if r["brand"] != brand or t0 - slot > dt.timedelta(days=7) or slot > t0 + dt.timedelta(minutes=5): continue
+            if not r.get("ig_media"):
+                if media is None:
+                    media = call("GET", f"{G}/{acct['ig_id']}/media", params={"fields": "id,timestamp,caption", "limit": 50, "access_token": tok}).get("data", [])
+                r["ig_media"] = find_media(r, media)
+                if not r["ig_media"]: print(f"{brand}: {r['name']} not on Instagram yet"); continue
+                print(f"{brand}: found {r['name']} on Instagram")
             cs = call("GET", f"{G}/{r['ig_media']}/comments", params={"fields": "id,text,username", "limit": 100, "access_token": tok}).get("data", [])
             for c in cs:
                 if c["id"] in done or (c.get("username") or "").lower() == acct["ig_user"] or not wants(c.get("text", ""), r["keyword"]): continue
@@ -91,6 +110,11 @@ def selftest():
     for w in ("THYROID", "Thyriod!", "throid", "TYROID"): assert wants(w, "THYROID"), w
     for w in ("thyroxine", "hydroid tablet"): assert not wants(w, "THYROID"), w
     assert wants("iron please", "IRON") and not wants("irony", "IRON")
+    media = [{"id": "1", "timestamp": "2026-12-15T06:31:02+0000", "caption": "list...\nComment COURSES and I'll send it"},
+             {"id": "2", "timestamp": "2026-12-14T06:30:00+0000", "caption": "Comment COURSES"}]
+    assert find_media({"slot": "2026-12-15T12:00:00+05:30", "keyword": "COURSES"}, media) == "1"
+    assert find_media({"slot": "2026-12-16T12:00:00+05:30", "keyword": "COURSES"}, media) is None
+    assert find_media({"slot": "2026-12-15T12:00:00+05:30", "keyword": "SERIOUS"}, media) is None
     assert "guide.pdf" in dm_text({"guide_link": "guide.pdf", "guide_name": "card"})
     print("selftest ok")
 
