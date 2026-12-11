@@ -1,7 +1,7 @@
 name: comment-dms
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/5 * * * *"   # every 5 min (re-registered 2026-12-11)
   workflow_dispatch: {}
 permissions:
   contents: write
