@@ -103,7 +103,36 @@ def run(go):
                 done.add(c["id"]); sent += 1
                 REPLIED.write_text(json.dumps(sorted(done)) + "\n")
                 print(f"{brand}: DM sent for {r['name']}")
+        # watch_all accounts (@jeevaa_offl): every Reel of the last 7 days answers the keyword with no list kept up to date by
+        # the Mac; a Reel with its own pack in reels.json uses that link (handled above), the rest get the default pack.
+        if acct.get("watch_all") and acct.get("default"):
+            listed = {r.get("ig_media") for r in data["reels"] if r["brand"] == brand}
+            recent = call("GET", f"{G}/{acct['ig_id']}/media", params={"fields": "id,timestamp,media_product_type", "limit": 25, "access_token": tok}).get("data", [])
+            for m in recent:
+                t = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+                if m["id"] in listed or m.get("media_product_type") != "REELS" or t0 - t > dt.timedelta(days=7): continue
+                r = {**acct["default"], "brand": brand, "name": m["id"], "ig_media": m["id"]}
+                cs = call("GET", f"{G}/{m['id']}/comments", params={"fields": "id,text,username", "limit": 100, "access_token": tok}).get("data", [])
+                for c in cs:
+                    if c["id"] in done or (c.get("username") or "").lower() == acct["ig_user"] or not wants(c.get("text", ""), r["keyword"]): continue
+                    if not go: print(f"would DM @{c.get('username')} on {m['id']}: {c.get('text')!r}"); continue
+                    if dm(acct, me, tok, c, r): done.add(c["id"]); sent += 1; REPLIED.write_text(json.dumps(sorted(done)) + "\n")
     print(f"done: {sent} DMs sent")
+
+
+def dm(acct, me, tok, c, r):
+    """Private DM + short public reply for one comment (watch_all path). True when sent or already answered elsewhere."""
+    body = {"recipient": {"comment_id": c["id"]}, "message": {"text": dm_text(r)}}
+    try: call("POST", f"{G}/{acct['ig_id']}/messages", params={"access_token": tok}, json=body)
+    except RuntimeError:
+        try: call("POST", f"{G}/{me['id']}/messages", params={"access_token": tok}, json=body)
+        except RuntimeError as e:
+            print(f"FAILED DM on {r['name']}: {e}")
+            return "(code 10/2534022)" in str(e) or "already" in str(e).lower()
+    try: call("POST", f"{G}/{c['id']}/replies", data={"message": PUBLIC[int(c["id"][-1:] or 0, 36) % len(PUBLIC)], "access_token": tok})
+    except RuntimeError as e: print(f"public reply failed on {r['name']}: {e}")
+    print(f"{r['brand']}: DM sent for {r['name']}")
+    return True
 
 
 def selftest():

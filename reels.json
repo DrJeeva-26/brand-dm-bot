@@ -7,6 +7,18 @@
   "pharma-ai": {
    "ig_id": "17841475345095341",
    "ig_user": "jeevas.insights"
+  },
+  "archaeology": {
+   "ig_id": "17841444543457167",
+   "ig_user": "jeevaa_offl",
+   "watch_all": true,
+   "default": {
+    "keyword": "PROMPT",
+    "guide_link": "https://drive.google.com/file/d/1XGLo0I5-SpJtYH03xhCq_qpR1gPayoyT/view?usp=sharing",
+    "guide_name": "prompt pack",
+    "slot": "2026-12-11T12:00:00+05:30",
+    "dm_text": "Here's my free prompt pack \ud83c\udfac every prompt I typed, the tools and the settings:\nhttps://drive.google.com/file/d/1XGLo0I5-SpJtYH03xhCq_qpR1gPayoyT/view?usp=sharing\n\nMade on Higgsfield (Seedream 5 + Seedance 2.5). I'm writing an ebook on the full method: reply EBOOK and you'll be first to get it."
+   }
   }
  },
  "reels": [
