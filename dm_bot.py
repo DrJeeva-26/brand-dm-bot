@@ -86,7 +86,7 @@ def run(go):
                 r["ig_media"] = find_media(r, media)
                 if not r["ig_media"]: print(f"{brand}: {r['name']} not on Instagram yet"); continue
                 print(f"{brand}: found {r['name']} on Instagram")
-            cs = call("GET", f"{G}/{r['ig_media']}/comments", params={"fields": "id,text,username", "limit": 100, "access_token": tok}).get("data", [])
+            cs = comments(r["ig_media"], tok, brand, r["name"])
             for c in cs:
                 if c["id"] in done or (c.get("username") or "").lower() == acct["ig_user"] or not wants(c.get("text", ""), r["keyword"]): continue
                 if not go: print(f"would DM @{c.get('username')} on {r['name']}: {c.get('text')!r}"); continue
@@ -112,12 +112,20 @@ def run(go):
                 t = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
                 if m["id"] in listed or m.get("media_product_type") != "REELS" or t0 - t > dt.timedelta(days=7): continue
                 r = {**acct["default"], "brand": brand, "name": m["id"], "ig_media": m["id"]}
-                cs = call("GET", f"{G}/{m['id']}/comments", params={"fields": "id,text,username", "limit": 100, "access_token": tok}).get("data", [])
+                cs = comments(m["id"], tok, brand, m["id"])
                 for c in cs:
                     if c["id"] in done or (c.get("username") or "").lower() == acct["ig_user"] or not wants(c.get("text", ""), r["keyword"]): continue
                     if not go: print(f"would DM @{c.get('username')} on {m['id']}: {c.get('text')!r}"); continue
                     if dm(acct, me, tok, c, r): done.add(c["id"]); sent += 1; REPLIED.write_text(json.dumps(sorted(done)) + "\n")
     print(f"done: {sent} DMs sent")
+
+
+def comments(media_id, tok, brand, name):
+    """Comments on one Reel. A Reel that was deleted or can't be read is skipped (logged), so one bad Reel never stops
+    the run for every other Reel and account."""
+    try: return call("GET", f"{G}/{media_id}/comments", params={"fields": "id,text,username", "limit": 100, "access_token": tok}).get("data", [])
+    except RuntimeError as e:
+        print(f"{brand}: skipped {name}, can't read its comments ({e})"); return []
 
 
 def dm(acct, me, tok, c, r):
