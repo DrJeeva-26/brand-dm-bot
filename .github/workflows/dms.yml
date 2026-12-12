@@ -23,6 +23,7 @@ jobs:
         env:
           TOKEN_NUTRITION: ${{ secrets.TOKEN_NUTRITION }}
           TOKEN_PHARMA_AI: ${{ secrets.TOKEN_PHARMA_AI }}
+          TOKEN_ARCHAEOLOGY: ${{ secrets.TOKEN_ARCHAEOLOGY }}
       - name: save who was answered
         run: |
           git config user.name "dm-bot"
