@@ -106,6 +106,15 @@
    "guide_name": "four-point case checklist"
   },
   {
+   "brand": "nutrition",
+   "name": "nut-04-cipro-dairy",
+   "ig_media": null,
+   "slot": "2026-12-13T19:00:00+05:30",
+   "keyword": "DAIRY",
+   "guide_link": "https://drive.google.com/file/d/1x3XytH2pK9uEmJz26u4_40TruDEZ7qR6/view?usp=sharing",
+   "guide_name": "antibiotic and food timing card"
+  },
+  {
    "brand": "pharma-ai",
    "name": "pai-03-reporting-clock",
    "ig_media": null,
@@ -133,6 +142,15 @@
    "guide_name": "chai and iron timing card"
   },
   {
+   "brand": "nutrition",
+   "name": "nut-05-warfarin-greens",
+   "ig_media": null,
+   "slot": "2026-12-14T19:00:00+05:30",
+   "keyword": "GREENS",
+   "guide_link": "https://drive.google.com/file/d/1SWnuY2kqL00IK6Mgsc8xg_LQ8ZOhXi7C/view?usp=sharing",
+   "guide_name": "steady greens week plan"
+  },
+  {
    "brand": "pharma-ai",
    "name": "pai-04-free-courses",
    "ig_media": null,
@@ -151,6 +169,15 @@
    "guide_name": "B12 questions card"
   },
   {
+   "brand": "nutrition",
+   "name": "nut-06-bp-salt",
+   "ig_media": null,
+   "slot": "2026-12-15T19:00:00+05:30",
+   "keyword": "SALT",
+   "guide_link": "https://drive.google.com/file/d/1gZT8MO_41Ru5VcPY_vV5agiBiO6lR16M/view?usp=sharing",
+   "guide_name": "salt check card"
+  },
+  {
    "brand": "pharma-ai",
    "name": "pai-05-ai-patient",
    "ig_media": null,
@@ -158,6 +185,15 @@
    "keyword": "PATIENT",
    "guide_link": "https://drive.google.com/file/d/1la8AG9-x7iNnFS7AJLQIsHkWgrus5jhv/view?usp=sharing",
    "guide_name": "practice patient prompt"
+  },
+  {
+   "brand": "nutrition",
+   "name": "nut-07-diabetes-plate",
+   "ig_media": null,
+   "slot": "2026-12-16T19:00:00+05:30",
+   "keyword": "PLATE",
+   "guide_link": "https://drive.google.com/file/d/1zlI7GuWpVcM0coedrFzGZrQJg74_nBdM/view?usp=sharing",
+   "guide_name": "diabetes tablet meal card"
   }
  ]
 }
