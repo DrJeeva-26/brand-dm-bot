@@ -158,6 +158,15 @@
    "keyword": "SALT",
    "guide_link": "https://drive.google.com/file/d/1gZT8MO_41Ru5VcPY_vV5agiBiO6lR16M/view?usp=sharing",
    "guide_name": "salt check card"
+  },
+  {
+   "brand": "pharma-ai",
+   "name": "pai-05-ai-patient",
+   "ig_media": null,
+   "slot": "2026-12-16T12:00:00+05:30",
+   "keyword": "PATIENT",
+   "guide_link": "https://drive.google.com/file/d/1la8AG9-x7iNnFS7AJLQIsHkWgrus5jhv/view?usp=sharing",
+   "guide_name": "practice patient prompt"
   }
  ]
 }
