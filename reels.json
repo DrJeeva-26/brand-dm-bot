@@ -167,6 +167,15 @@
    "keyword": "PATIENT",
    "guide_link": "https://drive.google.com/file/d/1la8AG9-x7iNnFS7AJLQIsHkWgrus5jhv/view?usp=sharing",
    "guide_name": "practice patient prompt"
+  },
+  {
+   "brand": "nutrition",
+   "name": "nut-07-diabetes-plate",
+   "ig_media": null,
+   "slot": "2026-12-16T19:00:00+05:30",
+   "keyword": "PLATE",
+   "guide_link": "https://drive.google.com/file/d/1zlI7GuWpVcM0coedrFzGZrQJg74_nBdM/view?usp=sharing",
+   "guide_name": "diabetes tablet meal card"
   }
  ]
 }
