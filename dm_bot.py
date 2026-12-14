@@ -53,9 +53,22 @@ def wants(text, key):
     return any(near(w, key.upper()) for w in re.findall(r"[A-Za-z]+", text.upper()))
 
 
+# Paid ebook, offered softly at the end of FREE-guide DMs only (Jeeva 2026-12-14: visible but not pushed; no promo
+# Reels or ebook CTAs until an account passes 1,000 followers). DMs that already link the store get nothing added.
+FULL_VERSION = {
+    "nutrition": "Want the full version? Plate & Pill puts every new food-and-medicine study from 2025-2026 in one dated guide: https://topmate.io/jeevak_chander_t_r/2459420",
+    "pharma-ai": "Want the full version? My 2025-2026 guide to AI in drug safety has every FDA, EMA and CIOMS move in one place: https://topmate.io/jeevak_chander_t_r/2459434",
+    "archaeology": "Want the full version? The AI Film Prompt Pack has every prompt and fix behind the series: https://topmate.io/jeevak_chander_t_r/2459408",
+}
+
+
 def dm_text(r):
-    return r.get("dm_text") or (f"Here's your {r.get('guide_name') or 'free guide'} 👇\n{r['guide_link']}\n"
+    text = r.get("dm_text") or (f"Here's your {r.get('guide_name') or 'free guide'} 👇\n{r['guide_link']}\n"
                                 "It's general information, not medical advice. Please talk to your doctor before changing any medicine.")
+    line = FULL_VERSION.get(r.get("brand"))
+    if not line or "topmate.io" in text: return text
+    text = text.replace(" Want a full guide on the method? Reply EBOOK so I know.", "")   # old waitlist ask, now a real book
+    return text.rstrip() + "\n\n" + line
 
 
 def find_media(r, media):
