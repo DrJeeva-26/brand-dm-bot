@@ -185,6 +185,15 @@
    "keyword": "MATCH",
    "guide_link": "https://drive.google.com/file/d/13t80l294s2wRzUxPAsGdtptEBTAZ8YkX/view?usp=sharing",
    "guide_name": "AI trial-match checklist"
+  },
+  {
+   "brand": "pharma-ai",
+   "name": "pai-c04-ai-patient-slides",
+   "ig_media": null,
+   "slot": "2026-12-18T13:00+05:30",
+   "keyword": "PATIENT",
+   "guide_link": "https://drive.google.com/file/d/1la8AG9-x7iNnFS7AJLQIsHkWgrus5jhv/view?usp=sharing",
+   "guide_name": "practice patient prompt"
   }
  ]
 }
