@@ -206,6 +206,15 @@
   },
   {
    "brand": "nutrition",
+   "name": "nut-10-thyroid-fasting",
+   "ig_media": null,
+   "slot": "2026-12-17T19:00:00+05:30",
+   "keyword": "FASTING",
+   "guide_link": "https://drive.google.com/file/d/1iDGluWs6fVYgbtepggeI_1UmzsxhHvbQ/view?usp=sharing",
+   "guide_name": "fasting thyroid card"
+  },
+  {
+   "brand": "nutrition",
    "name": "nut-c04-salt-swap-rule",
    "ig_media": null,
    "slot": "2026-12-18T13:00+05:30",
