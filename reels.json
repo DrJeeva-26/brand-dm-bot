@@ -187,15 +187,6 @@
    "guide_name": "practice patient prompt"
   },
   {
-   "brand": "nutrition",
-   "name": "nut-11-tsh-clock",
-   "ig_media": null,
-   "slot": "2026-12-16T19:00:00+05:30",
-   "keyword": "TSH",
-   "guide_link": "https://drive.google.com/file/d/1UO9klCgZUnpw4Wuh82VJvG-YB_kudrv1/view?usp=sharing",
-   "guide_name": "thyroid test checklist"
-  },
-  {
    "brand": "pharma-ai",
    "name": "pai-06-ai-trial-matching",
    "ig_media": null,
