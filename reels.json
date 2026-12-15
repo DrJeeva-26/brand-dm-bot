@@ -187,15 +187,6 @@
    "guide_name": "practice patient prompt"
   },
   {
-   "brand": "nutrition",
-   "name": "nut-09-glp1-nutrients",
-   "ig_media": null,
-   "slot": "2026-12-16T19:00:00+05:30",
-   "keyword": "NUTRIENTS",
-   "guide_link": "https://drive.google.com/file/d/1ZUcT5T6d6twwNnHAtZwna1CaYnwp-uvC/view?usp=sharing",
-   "guide_name": "weight-loss shot food card"
-  },
-  {
    "brand": "pharma-ai",
    "name": "pai-06-ai-trial-matching",
    "ig_media": null,
@@ -203,15 +194,6 @@
    "keyword": "MATCH",
    "guide_link": "https://drive.google.com/file/d/13t80l294s2wRzUxPAsGdtptEBTAZ8YkX/view?usp=sharing",
    "guide_name": "AI trial-match checklist"
-  },
-  {
-   "brand": "nutrition",
-   "name": "nut-10-thyroid-fasting",
-   "ig_media": null,
-   "slot": "2026-12-17T19:00:00+05:30",
-   "keyword": "FASTING",
-   "guide_link": "https://drive.google.com/file/d/1iDGluWs6fVYgbtepggeI_1UmzsxhHvbQ/view?usp=sharing",
-   "guide_name": "fasting thyroid card"
   },
   {
    "brand": "nutrition",
