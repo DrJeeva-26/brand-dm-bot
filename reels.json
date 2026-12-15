@@ -151,6 +151,15 @@
    "guide_name": "steady greens week plan"
   },
   {
+   "brand": "pharma-ai",
+   "name": "pai-08-ai-formulary",
+   "ig_media": null,
+   "slot": "2026-12-15T13:00:00+05:30",
+   "keyword": "FORMULARY",
+   "guide_link": "https://drive.google.com/file/d/1XgjSj1_WB7NOaUW4Hpw3qnU7L6Z2Z_4c/view?usp=sharing",
+   "guide_name": "AI drug-review checklist"
+  },
+  {
    "brand": "nutrition",
    "name": "nut-ta03-metformin-b12",
    "ig_media": null,
