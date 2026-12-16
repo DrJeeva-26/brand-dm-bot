@@ -179,6 +179,15 @@
   },
   {
    "brand": "pharma-ai",
+   "name": "pai-ed02b-3d-text",
+   "ig_media": null,
+   "slot": "2026-12-17T12:00:00+05:30",
+   "keyword": "CLAUDE",
+   "guide_link": "https://drive.google.com/file/d/1eV9aHcjbXm3XAMdXh_9Kww-DYI6EFA24/view?usp=sharing",
+   "guide_name": "3D text edit how-to"
+  },
+  {
+   "brand": "pharma-ai",
    "name": "pai-ed03-grid-kinetic",
    "ig_media": null,
    "slot": "2026-12-18T12:00:00+05:30",
