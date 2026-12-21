@@ -246,9 +246,9 @@
    "ig_media": null,
    "slot": "2026-12-23T19:00:00+05:30",
    "keyword": "RAPTOR",
-   "guide_link": "https://drjeeva-26.github.io/links/yt/",
+   "guide_link": "https://drive.google.com/file/d/1KpzAdE3peFJOAU9DVtkT03cNa3eaUb3G/view?usp=sharing",
    "guide_name": "The raptor shot: exact Seedance prompt and steps",
-   "dm_text": "Here's how the raptor shot was made (Seedance 2.5 on Higgsfield, 20 s, 9:16, AI-made):\n1. Make ONE still first (Seedream 5.0 lite): you, the rock and the animal in one line, side-on.\n2. Upload it as reference image 1, plus your character sheet and a still of the animal.\n3. Open the prompt with: \"THE FIRST FRAME OF THE FILM IS REFERENCE IMAGE 1, EXACTLY. The camera stays in this same position for the whole film: no new angle, no cut.\"\n4. Add hard rules in capitals: \"THE BOULDER STAYS BETWEEN HIM AND THE ANIMAL IN EVERY FRAME.\" \"EXACTLY ONE PERSON.\"\n5. Then time it in blocks (0-2 s, 2-7 s, ...), one action each.\nIt took me 4 takes at 60 credits each."
+   "dm_text": "Here's how the raptor shot was made (Seedance 2.5 on Higgsfield, 20 s, 9:16, AI-made):\n1. Make ONE still first (Seedream 5.0 lite): you, the rock and the animal in one line, side-on.\n2. Upload it as reference image 1, plus your character sheet and a still of the animal.\n3. Open the prompt with: \"THE FIRST FRAME OF THE FILM IS REFERENCE IMAGE 1, EXACTLY. The camera stays in this same position for the whole film: no new angle, no cut.\"\n4. Add hard rules in capitals: \"THE BOULDER STAYS BETWEEN HIM AND THE ANIMAL IN EVERY FRAME.\" \"EXACTLY ONE PERSON.\"\n5. Then time it in blocks (0-2 s, 2-7 s, ...), one action each.\nIt took me 4 takes at 60 credits each.\nFull prompt: https://drive.google.com/file/d/1KpzAdE3peFJOAU9DVtkT03cNa3eaUb3G/view?usp=sharing"
   }
  ]
 }
