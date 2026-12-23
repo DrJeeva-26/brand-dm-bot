@@ -16,7 +16,8 @@ G = "https://graph.facebook.com/v27.0"
 HERE = Path(__file__).resolve().parent
 REELS, REPLIED = HERE / "reels.json", HERE / "replied.json"
 FAILED = HERE / "failed.json"   # {comment id: [brand, Reel, error]}: the Mac's sync sends each one to Telegram once
-PUBLIC = ("Sent it to your DMs 📩", "Check your DMs, it's there", "Done, it's in your inbox")
+PUBLIC = ("Sent! If you don't see it, look in your Message requests", "It's in your DMs. Not there? Check Message requests",
+          "Done, sent it to you. It may be under Message requests")
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
@@ -70,6 +71,17 @@ def dm_text(r):
     if not line or "topmate.io" in text or str(r.get("name")).startswith("bd-"): return text   # breakdown guides are complete: no ebook line
     text = text.replace(" Want a full guide on the method? Reply EBOOK so I know.", "")   # old waitlist ask, now a real book
     return text.rstrip() + "\n\n" + line
+
+
+def message(r):
+    """What the DM carries. Live test 23 Dec 2026, to an account that doesn't follow us: the long text with two links landed
+    in Hidden requests, one line + one button landed in normal Requests with a badge. So a guide on Drive goes out as one
+    line + one button (no ebook line, no second link). A DM whose text IS the content (link elsewhere) stays text."""
+    if "drive.google.com" not in (r.get("guide_link") or ""): return {"text": dm_text(r)}
+    text = f"Here's the guide you asked for: {r.get('guide_name') or 'free guide'}"
+    if r.get("brand") == "nutrition": text += "\nIt's general information, not medical advice. Please talk to your doctor before changing any medicine."
+    return {"attachment": {"type": "template", "payload": {"template_type": "button", "text": text[:640],
+            "buttons": [{"type": "web_url", "url": r["guide_link"], "title": "Open the guide"}]}}}
 
 
 def find_media(r, media):
@@ -145,8 +157,16 @@ def comments(media_id, tok, brand, name):
 
 def dm(acct, tok, c, r):
     """Private DM + short public reply for one comment. Returns None when sent, else Instagram's own error."""
-    try: call("POST", f"{G}/{acct['ig_id']}/messages", params={"access_token": tok}, json={"recipient": {"comment_id": c["id"]}, "message": {"text": dm_text(r)}})
-    except RuntimeError as e: print(f"{r['brand']}: FAILED DM on {r['name']}: {e}"); return str(e)
+    send = lambda msg: call("POST", f"{G}/{acct['ig_id']}/messages", params={"access_token": tok}, json={"recipient": {"comment_id": c["id"]}, "message": msg})
+    msg = message(r)
+    try: send(msg)
+    except RuntimeError as e:
+        err = str(e)
+        if "attachment" in msg and "(code 100/" in err:   # Instagram rejected the button itself: send plain text instead
+            print(f"{r['brand']}: button refused on {r['name']}, sending text: {err}")
+            try: send({"text": dm_text(r)}); err = None
+            except RuntimeError as e2: err = f"{err}; as text: {e2}"
+        if err: print(f"{r['brand']}: FAILED DM on {r['name']}: {err}"); return err
     try: call("POST", f"{G}/{c['id']}/replies", data={"message": PUBLIC[int(c["id"][-1:] or 0, 36) % len(PUBLIC)], "access_token": tok})
     except RuntimeError as e: print(f"public reply failed on {r['name']}: {e}")
     print(f"{r['brand']}: DM sent for {r['name']}")
@@ -162,6 +182,9 @@ def selftest():
     assert find_media({"slot": "2026-12-16T12:00:00+05:30", "keyword": "COURSES"}, media) is None
     assert find_media({"slot": "2026-12-15T12:00:00+05:30", "keyword": "SERIOUS"}, media) is None
     assert "guide.pdf" in dm_text({"guide_link": "guide.pdf", "guide_name": "card"})
+    b = message({"brand": "nutrition", "guide_link": "https://drive.google.com/x", "guide_name": "card"})["attachment"]["payload"]
+    assert b["buttons"][0]["url"].endswith("/x") and "not medical advice" in b["text"] and "http" not in b["text"]
+    assert "text" in message({"guide_link": "https://support.claude.com/x", "dm_text": "4 prompts"})
     print("selftest ok")
 
 
