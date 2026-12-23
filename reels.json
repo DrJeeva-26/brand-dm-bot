@@ -188,36 +188,6 @@
   },
   {
    "brand": "pharma-ai",
-   "name": "pai-tt01-raptor-first-frame",
-   "ig_media": "18134641708873924",
-   "slot": "2026-12-23T19:00:00+05:30",
-   "keyword": "RAPTOR",
-   "guide_link": "https://drive.google.com/file/d/1KpzAdE3peFJOAU9DVtkT03cNa3eaUb3G/view?usp=sharing",
-   "guide_name": "The raptor shot: exact Seedance prompt and steps",
-   "dm_text": "Here's how the raptor shot was made (Seedance 2.5 on Higgsfield, 20 s, 9:16, AI-made):\n1. Make ONE still first (Seedream 5.0 lite): you, the rock and the animal in one line, side-on.\n2. Upload it as reference image 1, plus your character sheet and a still of the animal.\n3. Open the prompt with: \"THE FIRST FRAME OF THE FILM IS REFERENCE IMAGE 1, EXACTLY. The camera stays in this same position for the whole film: no new angle, no cut.\"\n4. Add hard rules in capitals: \"THE BOULDER STAYS BETWEEN HIM AND THE ANIMAL IN EVERY FRAME.\" \"EXACTLY ONE PERSON.\"\n5. Then time it in blocks (0-2 s, 2-7 s, ...), one action each.\nIt took me 4 takes at 60 credits each.\nFull prompt: https://drive.google.com/file/d/1KpzAdE3peFJOAU9DVtkT03cNa3eaUb3G/view?usp=sharing"
-  },
-  {
-   "brand": "pharma-ai",
-   "name": "pai-tt02-staircase-three-prompts",
-   "ig_media": null,
-   "slot": "2026-12-24T19:00:00+05:30",
-   "keyword": "DUNE",
-   "guide_link": "https://drive.google.com/file/d/109h88wXENYA5NODclzNGXdJ3p876aadZ/view?usp=sharing",
-   "guide_name": "The staircase shot: all three prompts",
-   "dm_text": "Here are the three prompts behind the staircase shot (AI-made on Higgsfield):\n1. Character sheet: Seedream 5.0 Pro, 16:9, your selfie as the one reference. Three panels: close-up, full body, from behind.\n2. The empty dune: Seedream 5.0 Pro, 9:16, no references. Say plainly that nothing is buried in the sand.\n3. The video: Seedance 2.5 Draft, 9:16, 15 s. Attach the sheet, then the dune, as references (not a start frame).\nAll three prompts, word for word: https://drive.google.com/file/d/109h88wXENYA5NODclzNGXdJ3p876aadZ/view?usp=sharing"
-  },
-  {
-   "brand": "pharma-ai",
-   "name": "pai-tt03-one-light-rule",
-   "ig_media": null,
-   "slot": "2026-12-25T19:00:00+05:30",
-   "keyword": "BEAM",
-   "guide_link": "https://drive.google.com/file/d/16bKmk-zIynGbTqbd51WLuI8i0k4rgN4Q/view?usp=sharing",
-   "guide_name": "The tomb shot: both prompts",
-   "dm_text": "Here is how the tomb shot was lit (AI-made on Higgsfield):\n1. The still of the chamber: Seedream 5.0 Pro, 9:16. First hard requirement: the only light is the phone flashlight at the camera.\n2. The video: Seedance 2.5 Draft, 9:16, 15 s, one continuous take, the still attached as a reference. Same light rule again.\n3. Ban the rest in the negative list: no torches, no glowing symbols, no film look.\nBoth prompts, word for word: https://drive.google.com/file/d/16bKmk-zIynGbTqbd51WLuI8i0k4rgN4Q/view?usp=sharing"
-  },
-  {
-   "brand": "pharma-ai",
    "name": "pai-tt05-study-codes",
    "ig_media": null,
    "slot": "2026-12-26T19:00:00+05:30",
