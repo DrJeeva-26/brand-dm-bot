@@ -25,8 +25,9 @@ jobs:
           TOKEN_PHARMA_AI: ${{ secrets.TOKEN_PHARMA_AI }}
           TOKEN_ARCHAEOLOGY: ${{ secrets.TOKEN_ARCHAEOLOGY }}
       - name: save who was answered
+        if: always()   # even after a crash, or the same person could be messaged again
         run: |
           git config user.name "dm-bot"
           git config user.email "dm-bot@users.noreply.github.com"
-          git add replied.json
+          git add replied.json; [ -f failed.json ] && git add failed.json
           git diff --cached --quiet || (git commit -q -m "answered comments" && git pull -q --rebase && git push -q)
