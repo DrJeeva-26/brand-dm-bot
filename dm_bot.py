@@ -84,13 +84,16 @@ def message(r):
             "buttons": [{"type": "web_url", "url": r["guide_link"], "title": "Open the guide"}]}}}
 
 
-def find_media(r, media):
-    """The Instagram post for a Reel without an id: posted near its slot, caption has the keyword."""
-    slot = dt.datetime.fromisoformat(r["slot"])
+def find_media(r, media, taken=(), slots=()):
+    """The Instagram post for a Reel without an id: the one closest to its slot whose caption has the keyword. `taken`: posts
+    that belong to another Reel; `slots`: the other Reels' slots with the same word (a post closer to one of those is theirs). Food Meets Meds uses the word GUIDE on two Reels a day, so "any match" would mix up their guides."""
+    slot = dt.datetime.fromisoformat(r["slot"]); hits = []
     for m in media:
+        if m["id"] in taken: continue
         t = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
         if slot - dt.timedelta(minutes=15) <= t <= slot + dt.timedelta(hours=24) and r["keyword"].upper() in (m.get("caption") or "").upper():
-            return m["id"]
+            if not any(abs(t - dt.datetime.fromisoformat(s)) < abs(t - slot) for s in slots): hits.append((abs(t - slot), m["id"]))
+    return min(hits)[1] if hits else None
 
 
 def run(go):
@@ -118,7 +121,8 @@ def account(go, brand, acct, reels, done, failed):
         slot = dt.datetime.fromisoformat(r["slot"])
         if r["brand"] != brand or t0 - slot > dt.timedelta(days=7) or slot > t0 + dt.timedelta(minutes=5): continue
         if not r.get("ig_media"):
-            r["ig_media"] = find_media(r, media)
+            r["ig_media"] = find_media(r, media, {x.get("ig_media") for x in reels if x is not r},
+                                       [x["slot"] for x in reels if x is not r and x["brand"] == brand and x["keyword"].upper() == r["keyword"].upper()])
             if not r["ig_media"]: print(f"{brand}: {r['name']} not on Instagram yet"); continue
             print(f"{brand}: found {r['name']} on Instagram")
         todo.append(r)
@@ -181,6 +185,10 @@ def selftest():
     assert find_media({"slot": "2026-12-15T12:00:00+05:30", "keyword": "COURSES"}, media) == "1"
     assert find_media({"slot": "2026-12-16T12:00:00+05:30", "keyword": "COURSES"}, media) is None
     assert find_media({"slot": "2026-12-15T12:00:00+05:30", "keyword": "SERIOUS"}, media) is None
+    two = [{"id": "late", "timestamp": "2026-12-28T13:30:40+0000", "caption": "b. Comment GUIDE"}, {"id": "early", "timestamp": "2026-12-28T10:30:40+0000", "caption": "a. Comment GUIDE"}]
+    assert find_media({"slot": "2026-12-28T16:00:00+05:30", "keyword": "GUIDE"}, two) == "early" and find_media({"slot": "2026-12-28T19:00:00+05:30", "keyword": "GUIDE"}, two) == "late"
+    assert find_media({"slot": "2026-12-28T19:00:00+05:30", "keyword": "GUIDE"}, two[1:], {"early"}) is None
+    assert find_media({"slot": "2026-12-28T16:00:00+05:30", "keyword": "GUIDE"}, two[:1], (), ["2026-12-28T19:00:00+05:30"]) is None   # 16:00 never went out
     assert "guide.pdf" in dm_text({"guide_link": "guide.pdf", "guide_name": "card"})
     b = message({"brand": "nutrition", "guide_link": "https://drive.google.com/x", "guide_name": "card"})["attachment"]["payload"]
     assert b["buttons"][0]["url"].endswith("/x") and "not medical advice" in b["text"] and "http" not in b["text"]
