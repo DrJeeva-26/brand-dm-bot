@@ -66,7 +66,7 @@ def dm_text(r):
     text = r.get("dm_text") or (f"Here's your {r.get('guide_name') or 'free guide'} 👇\n{r['guide_link']}\n"
                                 "It's general information, not medical advice. Please talk to your doctor before changing any medicine.")
     line = FULL_VERSION.get(r.get("brand"))
-    if not line or "topmate.io" in text: return text
+    if not line or "topmate.io" in text or str(r.get("name")).startswith("bd-"): return text   # breakdown guides are complete: no ebook line
     text = text.replace(" Want a full guide on the method? Reply EBOOK so I know.", "")   # old waitlist ask, now a real book
     return text.rstrip() + "\n\n" + line
 
