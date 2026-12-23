@@ -195,6 +195,16 @@
    "guide_link": "https://drive.google.com/file/d/1Z8P8Z0W0rtUnQtjDyjAnTLttYSZ_S6lN/view?usp=sharing",
    "guide_name": "4 Claude study prompts",
    "dm_text": "Here are the 4 full prompts. Send Claude a photo of your page first, then copy one:\n\n1. TANGLISH\nExplain this page in Tanglish: Tamil in English letters, technical words in English, simple like a friend would say it. Use only what is on the page.\n\n2. EXAM\nMake an exam from this page: five 1-mark, three 2-mark and two 5-mark questions. Put the answers at the end, written the way I should write them in the exam.\n\n3. QUIZ ME\nQuiz me on this page: 5 questions I can tap, one at a time, and tell me why each answer is right.\n\n4. CHECK (add a photo of your answer)\nThis is my answer to a 5-mark question from this page. Mark it out of 5 like a teacher, list what is missing, then show me the full-mark version.\n\nSwap Tanglish for your own language. How to add a photo: https://support.claude.com/en/articles/8241126-upload-files-to-claude"
+  },
+  {
+   "brand": "pharma-ai",
+   "name": "pai-tt07-claude-codes",
+   "ig_media": null,
+   "slot": "2026-12-25T19:00:00+05:30",
+   "keyword": "CODE",
+   "guide_link": "https://drive.google.com/file/d/1Xf5jTt_zuEkMpic9-ksp3GlTFsPzPb8b/view?usp=sharing",
+   "guide_name": "list of 5 Claude codes",
+   "dm_text": "Here's your list of 5 Claude codes, with every prompt and step:\nhttps://drive.google.com/file/d/1Xf5jTt_zuEkMpic9-ksp3GlTFsPzPb8b/view?usp=sharing\n\nStuck on a step? Reply here and tell me which one."
   }
  ]
 }
