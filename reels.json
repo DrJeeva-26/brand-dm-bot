@@ -237,6 +237,16 @@
    "dm_text": "Here's your unmaking film guide, with every prompt and step:\nhttps://drive.google.com/file/d/1trGBaFQkfTVWntOblhFq3kA_xPpAHRcT/view?usp=sharing\n\nStuck on a step? Reply here and tell me which one."
   },
   {
+   "brand": "archaeology",
+   "name": "bd-13-snack-stuck",
+   "ig_media": null,
+   "slot": "2026-12-28T09:00:00+05:30",
+   "keyword": "CROWBAR",
+   "guide_link": "https://drive.google.com/file/d/1JLrKG9KOsKPuD097izAX-96zXmvQc5xD/view?usp=sharing",
+   "guide_name": "stuck snack film guide",
+   "dm_text": "Here's your stuck snack film guide, with every prompt and step:\nhttps://drive.google.com/file/d/1JLrKG9KOsKPuD097izAX-96zXmvQc5xD/view?usp=sharing\n\nStuck on a step? Reply here and tell me which one."
+  },
+  {
    "brand": "nutrition",
    "name": "nut-ta30-thyroid-weight-loss",
    "ig_media": null,
@@ -275,6 +285,16 @@
    "guide_link": "https://drive.google.com/file/d/1Y3BAibMQfUgjDbdLuTfHgXGJau85cGRq/view?usp=sharing",
    "guide_name": "thyroid and sugar guide",
    "dm_text": "Here's your thyroid and sugar guide:\nhttps://drive.google.com/file/d/1Y3BAibMQfUgjDbdLuTfHgXGJau85cGRq/view?usp=sharing\n\nIt's general information, not medical advice. Please talk to your doctor before changing any medicine."
+  },
+  {
+   "brand": "nutrition",
+   "name": "nut-ta34-thyroid-pregnancy",
+   "ig_media": null,
+   "slot": "2027-01-02T06:00:00+05:30",
+   "keyword": "GUIDE",
+   "guide_link": "https://drive.google.com/file/d/1gwpFfDnIqHoBg4_6rAznkU9f_sSOum8S/view?usp=sharing",
+   "guide_name": "thyroid and pregnancy guide",
+   "dm_text": "Here's your thyroid and pregnancy guide:\nhttps://drive.google.com/file/d/1gwpFfDnIqHoBg4_6rAznkU9f_sSOum8S/view?usp=sharing\n\nIt's general information, not medical advice. Please talk to your doctor before changing any medicine."
   }
  ]
 }
