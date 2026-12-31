@@ -21,6 +21,10 @@ PUBLIC = ("Sent! If you don't see it, look in your Message requests", "It's in y
           "Done, sent it to you. It may be under Message requests")
 PUBLIC_TANGLISH = ("Anuppiyaachchu! DM la kaanom na, Message requests la paarunga", "Unga DM la irukku. Illaiyaa? Message requests la paarunga",
                    "Guide ah DM la anuppitten. Message requests la irukkalaam")   # Food Meets Meds types only in Tanglish (Jeeva 26 + 31 Dec 2026)
+HINTS = HERE / "hints.json"   # {Reel media id: {"since": first seen, "id": our comment}}: the one public comment below
+LOOKED = HERE / "looked.json"   # {Reel media id: gap}: what the Mac job looked at and left (no guide word in it)
+HINT = "Guide varalaiyaa? Bio la irukkira link la ella guides um irukku"   # Jeeva's OK 31 Dec 2026: "Yes, add it"; Food Meets Meds only
+HINT_AFTER = dt.timedelta(hours=2)   # the Mac's hourly job hidden-guide-comments sends the real guide first when the Mac is on
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
@@ -118,13 +122,36 @@ def run(go):
     print(f"done: {sent} DMs sent")
 
 
-def unseen(total, cs, answered, media_id):
+def unseen(total, cs, answered, media_id, hint=None):
     """How many comments Instagram counts on a Reel but doesn't list. 31 Dec 2026: four people wrote "Guide" on one Reel,
     neither list had them, only the account's notifications did. Replies are in the total too; an answered comment that
     dropped off the list is worth 2 (it and our reply)."""
     listed = {c["id"] for c in cs}
     return max(0, total - sum(1 + len((c.get("replies") or {}).get("data", [])) for c in cs)
-               - 2 * sum(m == media_id and i not in listed for i, m in answered.items()))
+               - 2 * sum(m == media_id and i not in listed for i, m in answered.items()) - bool(hint and hint not in listed))
+
+
+def hint(go, r, gap, tok, now):
+    """Mac off: Instagram hides who asked, so after 2 h with hidden comments one public comment points to the guides in the bio. Once per Reel."""
+    if r["brand"] != "nutrition": return
+    h = json.loads(HINTS.read_text()) if HINTS.exists() else {}; m = r["ig_media"]; mine = h.get(m, {}); was = json.dumps(h)
+    if mine.get("id"): return
+    if not gap or gap == (json.loads(LOOKED.read_text()) if LOOKED.exists() else {}).get(m): h.pop(m, None)
+    elif not mine: h[m] = {"since": now.isoformat(timespec="seconds")}
+    elif now - dt.datetime.fromisoformat(mine["since"]) >= HINT_AFTER:
+        if not go: return print(f"would post the bio comment on {r['name']}")
+        h[m]["id"] = "trying"; HINTS.write_text(json.dumps(h, indent=1) + "\n")   # written first: a crash must not post it twice
+        try: h[m]["id"] = call_once("POST", f"{G}/{m}/comments", data={"message": HINT, "access_token": tok})["id"]; print(f"bio comment posted on {r['name']}")
+        except (RuntimeError, KeyError) as e: print(f"bio comment not posted on {r['name']}: {e}")
+    if go and json.dumps(h) != was: HINTS.write_text(json.dumps(h, indent=1) + "\n")
+
+
+def call_once(method, url, **kw):
+    """One try only: call() repeats after a timeout, which could post a public comment twice."""
+    try: r = requests.request(method, url, timeout=60, **kw)
+    except requests.RequestException as e: raise RuntimeError(type(e).__name__)
+    if r.status_code >= 400: raise RuntimeError(f"{r.status_code} {r.text[:150]}")
+    return r.json()
 
 
 def account(go, brand, acct, reels, done, failed):
@@ -155,7 +182,7 @@ def account(go, brand, acct, reels, done, failed):
     for r in todo:
         cs = comments(r["ig_media"], tok, brand, r["name"]); seen += len(cs)
         total = next((m.get("comments_count") or 0 for m in media if m["id"] == r["ig_media"]), 0)
-        gap = unseen(total, cs, answered, r["ig_media"]); key = f"gap:{r['ig_media']}:{gap}"
+        gap = unseen(total, cs, answered, r["ig_media"], hint_id(r["ig_media"])); hint(go, r, gap, tok, t0); key = f"gap:{r['ig_media']}:{gap}"
         for k in [k for k in failed if k.startswith(f"gap:{r['ig_media']}:") and k != key]: del failed[k]
         if gap: failed[key] = [brand, r["name"], str(gap)]; print(f"{brand}: {gap} comments on {r['name']} are not in Instagram's list")
         for c in cs:
@@ -168,6 +195,10 @@ def account(go, brand, acct, reels, done, failed):
             answered[c["id"]] = r["ig_media"]; ANSWERED.write_text(json.dumps(answered, indent=1) + "\n")
     print(f"{brand}: checked {len(todo)} Reels, {seen} comments")
     return sent
+
+
+def hint_id(media_id):
+    return (json.loads(HINTS.read_text()) if HINTS.exists() else {}).get(media_id, {}).get("id")
 
 
 def comments(media_id, tok, brand, name):
@@ -236,6 +267,19 @@ def selftest():
     two = [{"id": "a", "replies": {"data": [{"id": "x"}]}}, {"id": "b"}]   # 3 listed with the reply
     assert unseen(3, two, {}, "m") == 0 and unseen(7, two, {}, "m") == 4 and unseen(2, two, {}, "m") == 0
     assert unseen(5, two, {"c": "m", "a": "m", "d": "other"}, "m") == 0   # c was answered, then dropped off the list
+    assert unseen(4, two, {}, "m", "h1") == 0 and unseen(4, two + [{"id": "h1"}], {}, "m", "h1") == 0   # our own bio comment, hidden or listed
+    import tempfile
+    global HINTS, LOOKED, call_once
+    keep, d, posted = (HINTS, LOOKED, call_once), Path(tempfile.mkdtemp()), []
+    try:
+        HINTS, LOOKED = d / "h.json", d / "l.json"; call_once = lambda *a, **k: posted.append(k["data"]["message"]) or {"id": "c1"}
+        r, t = {"brand": "nutrition", "name": "x", "ig_media": "m"}, dt.datetime(2026, 12, 31, 12, tzinfo=IST); h = dt.timedelta(hours=1)
+        hint(True, r, 2, "", t); hint(True, r, 2, "", t + h); assert not posted                    # waits 2 h
+        hint(True, r, 0, "", t + h); hint(True, r, 1, "", t + 2 * h); hint(True, r, 1, "", t + 3 * h); assert not posted   # answered meanwhile: the clock restarts
+        hint(True, r, 1, "", t + 4 * h); hint(True, r, 3, "", t + 9 * h); assert posted == [HINT] and hint_id("m") == "c1"   # once per Reel
+        LOOKED.write_text('{"n": 1}'); hint(True, {**r, "ig_media": "n"}, 1, "", t); hint(True, {**r, "ig_media": "n"}, 1, "", t + 5 * h); assert len(posted) == 1   # the Mac saw it: no guide word
+        hint(True, {**r, "brand": "archaeology", "ig_media": "z"}, 1, "", t); hint(True, {**r, "brand": "archaeology", "ig_media": "z"}, 1, "", t + 5 * h); assert len(posted) == 1
+    finally: HINTS, LOOKED, call_once = keep
     print("selftest ok")
 
 
