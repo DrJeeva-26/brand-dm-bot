@@ -29,5 +29,5 @@ jobs:
         run: |
           git config user.name "dm-bot"
           git config user.email "dm-bot@users.noreply.github.com"
-          git add replied.json; [ -f failed.json ] && git add failed.json
+          git add replied.json; for f in failed.json answered.json; do [ -f $f ] && git add $f; done
           git diff --cached --quiet || (git commit -q -m "answered comments" && git pull -q --rebase && git push -q)

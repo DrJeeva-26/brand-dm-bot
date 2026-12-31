@@ -15,6 +15,7 @@ import requests
 G = "https://graph.facebook.com/v27.0"
 HERE = Path(__file__).resolve().parent
 REELS, REPLIED = HERE / "reels.json", HERE / "replied.json"
+ANSWERED = HERE / "answered.json"   # {comment id: Reel media id}: tells an answered comment Instagram stopped listing from an unseen one
 FAILED = HERE / "failed.json"   # {comment id: [brand, Reel, error]}: the Mac's sync sends each one to Telegram once
 PUBLIC = ("Sent! If you don't see it, look in your Message requests", "It's in your DMs. Not there? Check Message requests",
           "Done, sent it to you. It may be under Message requests")
@@ -117,13 +118,23 @@ def run(go):
     print(f"done: {sent} DMs sent")
 
 
+def unseen(total, cs, answered, media_id):
+    """How many comments Instagram counts on a Reel but doesn't list. 31 Dec 2026: four people wrote "Guide" on one Reel,
+    neither list had them, only the account's notifications did. Replies are in the total too; an answered comment that
+    dropped off the list is worth 2 (it and our reply)."""
+    listed = {c["id"] for c in cs}
+    return max(0, total - sum(1 + len((c.get("replies") or {}).get("data", [])) for c in cs)
+               - 2 * sum(m == media_id and i not in listed for i, m in answered.items()))
+
+
 def account(go, brand, acct, reels, done, failed):
+    answered = json.loads(ANSWERED.read_text()) if ANSWERED.exists() else {}
     t0 = dt.datetime.now(IST); sent = seen = 0
     tok = os.environ.get("TOKEN_" + brand.upper().replace("-", "_"))
     if not tok: raise RuntimeError("no token secret")
     me = call("GET", f"{G}/me", params={"fields": "id,instagram_business_account{id,username}", "access_token": tok})
     if (me.get("instagram_business_account") or {}).get("id") != acct["ig_id"]: raise RuntimeError("the token is for a different account")
-    media = call("GET", f"{G}/{acct['ig_id']}/media", params={"fields": "id,timestamp,caption,media_product_type", "limit": 50, "access_token": tok}).get("data", [])
+    media = call("GET", f"{G}/{acct['ig_id']}/media", params={"fields": "id,timestamp,caption,media_product_type,comments_count", "limit": 50, "access_token": tok}).get("data", [])
     todo = []
     for r in reels:
         slot = dt.datetime.fromisoformat(r["slot"])
@@ -143,6 +154,10 @@ def account(go, brand, acct, reels, done, failed):
             todo.append({**acct["default"], "brand": brand, "name": m["id"], "ig_media": m["id"]})
     for r in todo:
         cs = comments(r["ig_media"], tok, brand, r["name"]); seen += len(cs)
+        total = next((m.get("comments_count") or 0 for m in media if m["id"] == r["ig_media"]), 0)
+        gap = unseen(total, cs, answered, r["ig_media"]); key = f"gap:{r['ig_media']}:{gap}"
+        for k in [k for k in failed if k.startswith(f"gap:{r['ig_media']}:") and k != key]: del failed[k]
+        if gap: failed[key] = [brand, r["name"], str(gap)]; print(f"{brand}: {gap} comments on {r['name']} are not in Instagram's list")
         for c in cs:
             if c["id"] in done or (c.get("username") or "").lower() == acct["ig_user"] or not wants(c.get("text") or "", r["keyword"]): continue
             if not go: print(f"would DM @{c.get('username')} on {r['name']}: {c.get('text')!r}"); continue
@@ -150,6 +165,7 @@ def account(go, brand, acct, reels, done, failed):
             if err and "10/2534022" not in err and "already" not in err.lower(): failed[c["id"]] = [brand, r["name"], err[:200]]; continue
             done.add(c["id"]); failed.pop(c["id"], None); sent += not err
             REPLIED.write_text(json.dumps(sorted(done)) + "\n")
+            answered[c["id"]] = r["ig_media"]; ANSWERED.write_text(json.dumps(answered, indent=1) + "\n")
     print(f"{brand}: checked {len(todo)} Reels, {seen} comments")
     return sent
 
@@ -160,7 +176,7 @@ def comments(media_id, tok, brand, name):
     person got no DM. A list that can't be read is skipped (logged) and the other one still counts."""
     out = {}
     for edge in ("comments", "ordered_comments"):
-        params = {"fields": "id,text,username", "limit": 50, "access_token": tok}
+        params = {"fields": "id,text,username,replies.limit(50){id}", "limit": 50, "access_token": tok}
         try:
             for _ in range(40):
                 d = call("GET", f"{G}/{media_id}/{edge}", params=params)
@@ -217,6 +233,9 @@ def selftest():
     finally: call = real
     for w in ("Guide", "Guied", "guid pls", "gide", "GAID", "guaid", "Guide👍", "guide123", "கைடு", "गाइड"): assert wants(w, "GUIDE"), w
     for w in ("Weight loss ana", "good", "gud", "Chips mang raha hai", "🔥🔥", "சூப்பர்", ""): assert not wants(w, "GUIDE"), w
+    two = [{"id": "a", "replies": {"data": [{"id": "x"}]}}, {"id": "b"}]   # 3 listed with the reply
+    assert unseen(3, two, {}, "m") == 0 and unseen(7, two, {}, "m") == 4 and unseen(2, two, {}, "m") == 0
+    assert unseen(5, two, {"c": "m", "a": "m", "d": "other"}, "m") == 0   # c was answered, then dropped off the list
     print("selftest ok")
 
 
