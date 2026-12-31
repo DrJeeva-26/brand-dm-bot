@@ -51,8 +51,13 @@ def near(word, key):
     return prev[-1] <= 1
 
 
+# How people really type GUIDE when it is more than one slip away (31 Dec 2026, after "Guied"), Tamil and Hindi letters included
+ALIASES = {"GUIDE": {"GAID", "GAIDE", "GUAID", "GUAIDE", "GAIDU", "GUIEDE", "GUDE", "GYDE", "கைடு", "கைட்", "गाइड"}}
+
+
 def wants(text, key):
-    return any(near(w, key.upper()) for w in re.findall(r"[A-Za-z]+", text.upper()))
+    key = key.upper(); words = re.findall(r"[^\W\d_](?:[^\W\d_]|[\u0900-\u0D7F])*", text.upper())
+    return any(near(w, key) or w in ALIASES.get(key, ()) for w in words)
 
 
 # Paid ebook, offered softly at the end of FREE-guide DMs only (Jeeva 2026-12-14: visible but not pushed; no promo
@@ -207,7 +212,8 @@ def selftest():
         assert [c["id"] for c in comments("m", "t", "nutrition", "r")] == ["a", "b"]
         lists["comments"] = []; assert [c["id"] for c in comments("m", "t", "nutrition", "r")] == ["a", "b"]
     finally: call = real
-    assert wants("Guide", "GUIDE")
+    for w in ("Guide", "Guied", "guid pls", "gide", "GAID", "guaid", "Guide👍", "guide123", "கைடு", "गाइड"): assert wants(w, "GUIDE"), w
+    for w in ("Weight loss ana", "good", "gud", "Chips mang raha hai", "🔥🔥", "சூப்பர்", ""): assert not wants(w, "GUIDE"), w
     print("selftest ok")
 
 
