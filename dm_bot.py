@@ -147,16 +147,23 @@ def account(go, brand, acct, reels, done, failed):
 
 
 def comments(media_id, tok, brand, name):
-    """Every comment on one Reel (Instagram gives 50 a page). A Reel that was deleted or can't be read is skipped (logged)."""
-    out, params = [], {"fields": "id,text,username", "limit": 50, "access_token": tok}
-    try:
-        for _ in range(40):
-            d = call("GET", f"{G}/{media_id}/comments", params=params); out += d.get("data", [])
-            after = d.get("paging", {}).get("cursors", {}).get("after")
-            if not after or not d["paging"].get("next"): break
-            params = {**params, "after": after}
-    except RuntimeError as e: print(f"{brand}: skipped {name}, can't read its comments ({str(e)[:90]})")
-    return out
+    """Every comment on one Reel (Instagram gives 50 a page), read from BOTH of Instagram's lists and joined by id.
+    31 Dec 2026: /comments came back empty for a Reel with 1 comment ("Guide"), while /ordered_comments had it, so that
+    person got no DM. A list that can't be read is skipped (logged) and the other one still counts."""
+    out = {}
+    for edge in ("comments", "ordered_comments"):
+        params = {"fields": "id,text,username", "limit": 50, "access_token": tok}
+        try:
+            for _ in range(40):
+                d = call("GET", f"{G}/{media_id}/{edge}", params=params)
+                for c in d.get("data", []): out.setdefault(c["id"], c)
+                after = d.get("paging", {}).get("cursors", {}).get("after")
+                if not after or not d["paging"].get("next"): break
+                params = {**params, "after": after}
+        except RuntimeError as e:
+            print(f"{brand}: skipped {name}, can't read its {edge} ({str(e)[:90]})")
+            if edge == "comments" and "does not exist" in str(e): break   # deleted Reel: the second list would fail too
+    return list(out.values())
 
 
 def dm(acct, tok, c, r):
@@ -193,6 +200,14 @@ def selftest():
     b = message({"brand": "nutrition", "guide_link": "https://drive.google.com/x", "guide_name": "card"})["attachment"]["payload"]
     assert b["buttons"][0]["url"].endswith("/x") and "not medical advice" in b["text"] and "http" not in b["text"]
     assert "text" in message({"guide_link": "https://support.claude.com/x", "dm_text": "4 prompts"})
+    global call   # 31 Dec 2026: /comments empty, /ordered_comments has the comment; one in both lists is counted once
+    real, lists = call, {"comments": [{"id": "a", "text": "hi"}], "ordered_comments": [{"id": "a", "text": "hi"}, {"id": "b", "text": "Guide"}]}
+    try:
+        call = lambda method, url, **kw: {"data": lists[url.rsplit("/", 1)[1]]}
+        assert [c["id"] for c in comments("m", "t", "nutrition", "r")] == ["a", "b"]
+        lists["comments"] = []; assert [c["id"] for c in comments("m", "t", "nutrition", "r")] == ["a", "b"]
+    finally: call = real
+    assert wants("Guide", "GUIDE")
     print("selftest ok")
 
 
