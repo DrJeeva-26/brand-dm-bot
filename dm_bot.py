@@ -18,6 +18,8 @@ REELS, REPLIED = HERE / "reels.json", HERE / "replied.json"
 FAILED = HERE / "failed.json"   # {comment id: [brand, Reel, error]}: the Mac's sync sends each one to Telegram once
 PUBLIC = ("Sent! If you don't see it, look in your Message requests", "It's in your DMs. Not there? Check Message requests",
           "Done, sent it to you. It may be under Message requests")
+PUBLIC_TANGLISH = ("Anuppiyaachchu! DM la kaanom na, Message requests la paarunga", "Unga DM la irukku. Illaiyaa? Message requests la paarunga",
+                   "Guide ah DM la anuppitten. Message requests la irukkalaam")   # Food Meets Meds types only in Tanglish (Jeeva 26 + 31 Dec 2026)
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
@@ -83,10 +85,11 @@ def message(r):
     in Hidden requests, one line + one button landed in normal Requests with a badge. So a guide on Drive goes out as one
     line + one button (no ebook line, no second link). A DM whose text IS the content (link elsewhere) stays text."""
     if "drive.google.com" not in (r.get("guide_link") or ""): return {"text": dm_text(r)}
+    nut = r.get("brand") == "nutrition"
     text = f"Here's the guide you asked for: {r.get('guide_name') or 'free guide'}"
-    if r.get("brand") == "nutrition": text += "\nIt's general information, not medical advice. Please talk to your doctor before changing any medicine."
+    if nut: text = f"Neenga ketta guide idho: {r.get('guide_name') or 'free guide'}\nIdhu podhuvaana thagaval, maruththuva aalosanai illa. Endha maathiraiyaiyum maaththuradhukku munnaadi doctor kitta pesunga."
     return {"attachment": {"type": "template", "payload": {"template_type": "button", "text": text[:640],
-            "buttons": [{"type": "web_url", "url": r["guide_link"], "title": "Open the guide"}]}}}
+            "buttons": [{"type": "web_url", "url": r["guide_link"], "title": "Guide ah paarunga" if nut else "Open the guide"}]}}}
 
 
 def find_media(r, media, taken=(), slots=()):
@@ -183,7 +186,7 @@ def dm(acct, tok, c, r):
             try: send({"text": dm_text(r)}); err = None
             except RuntimeError as e2: err = f"{err}; as text: {e2}"
         if err: print(f"{r['brand']}: FAILED DM on {r['name']}: {err}"); return err
-    try: call("POST", f"{G}/{c['id']}/replies", data={"message": PUBLIC[int(c["id"][-1:] or 0, 36) % len(PUBLIC)], "access_token": tok})
+    try: call("POST", f"{G}/{c['id']}/replies", data={"message": (PUBLIC_TANGLISH if r["brand"] == "nutrition" else PUBLIC)[int(c["id"][-1:] or 0, 36) % len(PUBLIC)], "access_token": tok})
     except RuntimeError as e: print(f"public reply failed on {r['name']}: {e}")
     print(f"{r['brand']}: DM sent for {r['name']}")
 
@@ -203,7 +206,7 @@ def selftest():
     assert find_media({"slot": "2026-12-28T16:00:00+05:30", "keyword": "GUIDE"}, two[:1], (), ["2026-12-28T19:00:00+05:30"]) is None   # 16:00 never went out
     assert "guide.pdf" in dm_text({"guide_link": "guide.pdf", "guide_name": "card"})
     b = message({"brand": "nutrition", "guide_link": "https://drive.google.com/x", "guide_name": "card"})["attachment"]["payload"]
-    assert b["buttons"][0]["url"].endswith("/x") and "not medical advice" in b["text"] and "http" not in b["text"]
+    assert b["buttons"][0]["url"].endswith("/x") and "maruththuva aalosanai illa" in b["text"] and "Here" not in b["text"] and "http" not in b["text"]
     assert "text" in message({"guide_link": "https://support.claude.com/x", "dm_text": "4 prompts"})
     global call   # 31 Dec 2026: /comments empty, /ordered_comments has the comment; one in both lists is counted once
     real, lists = call, {"comments": [{"id": "a", "text": "hi"}], "ordered_comments": [{"id": "a", "text": "hi"}, {"id": "b", "text": "Guide"}]}
