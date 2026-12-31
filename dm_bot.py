@@ -24,7 +24,7 @@ PUBLIC_TANGLISH = ("Anuppiyaachchu! DM la kaanom na, Message requests la paarung
 HINTS = HERE / "hints.json"   # {Reel media id: {"since": first seen, "id": our comment}}: the one public comment below
 LOOKED = HERE / "looked.json"   # {Reel media id: gap}: what the Mac job looked at and left (no guide word in it)
 HINT = "Guide varalaiyaa? Bio la irukkira link la ella guides um irukku"   # Jeeva's OK 31 Dec 2026: "Yes, add it"; Food Meets Meds only
-HINT_AFTER = dt.timedelta(hours=2)   # the Mac's hourly job hidden-guide-comments sends the real guide first when the Mac is on
+HINT_AFTER = dt.timedelta(minutes=30)   # Mac off = normal (Jeeva 31 Dec 2026); if it is on, its 15-minute job sends the real guide first
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
@@ -132,7 +132,7 @@ def unseen(total, cs, answered, media_id, hint=None):
 
 
 def hint(go, r, gap, tok, now):
-    """Mac off: Instagram hides who asked, so after 2 h with hidden comments one public comment points to the guides in the bio. Once per Reel."""
+    """Mac off: Instagram hides who asked, so after 30 min with hidden comments one public comment points to the guides in the bio. Once per Reel."""
     if r["brand"] != "nutrition": return
     h = json.loads(HINTS.read_text()) if HINTS.exists() else {}; m = r["ig_media"]; mine = h.get(m, {}); was = json.dumps(h)
     if mine.get("id"): return
@@ -274,8 +274,8 @@ def selftest():
     try:
         HINTS, LOOKED = d / "h.json", d / "l.json"; call_once = lambda *a, **k: posted.append(k["data"]["message"]) or {"id": "c1"}
         r, t = {"brand": "nutrition", "name": "x", "ig_media": "m"}, dt.datetime(2026, 12, 31, 12, tzinfo=IST); h = dt.timedelta(hours=1)
-        hint(True, r, 2, "", t); hint(True, r, 2, "", t + h); assert not posted                    # waits 2 h
-        hint(True, r, 0, "", t + h); hint(True, r, 1, "", t + 2 * h); hint(True, r, 1, "", t + 3 * h); assert not posted   # answered meanwhile: the clock restarts
+        hint(True, r, 2, "", t); hint(True, r, 2, "", t + h / 3); assert not posted                # waits 30 min
+        hint(True, r, 0, "", t + h / 2); hint(True, r, 1, "", t + 2 * h); hint(True, r, 1, "", t + 2.4 * h); assert not posted   # answered meanwhile: the clock restarts
         hint(True, r, 1, "", t + 4 * h); hint(True, r, 3, "", t + 9 * h); assert posted == [HINT] and hint_id("m") == "c1"   # once per Reel
         LOOKED.write_text('{"n": 1}'); hint(True, {**r, "ig_media": "n"}, 1, "", t); hint(True, {**r, "ig_media": "n"}, 1, "", t + 5 * h); assert len(posted) == 1   # the Mac saw it: no guide word
         hint(True, {**r, "brand": "archaeology", "ig_media": "z"}, 1, "", t); hint(True, {**r, "brand": "archaeology", "ig_media": "z"}, 1, "", t + 5 * h); assert len(posted) == 1
